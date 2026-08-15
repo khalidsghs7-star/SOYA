@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy Birthday, My Love! ❤️</title>
+  
+  <!-- Canvas Confetti Library for background celebration -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #0f0c20;
+      color: #fff;
+    }
+
+    /* --- BACKGROUND SLIDESHOW --- */
+    .slideshow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+    }
+
+    .slideshow.active {
+      opacity: 1;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 2s ease-in-out;
+    }
+
+    .slide.showing {
+      opacity: 1;
+    }
+
+    /* Dark overlay over images so text remains readable */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 2;
+    }
+
+    /* --- CONTAINER FOR CONTENT --- */
+    .content-container {
+      position: relative;
+      z-index: 3;
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      padding: 30px 20px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    }
+
+    /* --- LOCK SCREEN VIEW --- */
+    .lock-screen h1 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .lock-screen p {
+      font-size: 0.95rem;
+      margin-bottom: 25px;
+      color: #e0e0e0;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      align-items: center;
+    }
+
+    input[type="date"] {
+      padding: 12px 18px;
+      border-radius: 25px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      width: 80%;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.9);
+      color: #333;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    button {
+      padding: 12px 30px;
+      border-radius: 25px;
+      border: none;
+      background: linear-gradient(135deg, #ff416c, #ff4b2b);
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(255, 65, 108, 0.4);
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(255, 65, 108, 0.6);
+    }
+
+    .error-msg {
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* --- MAIN WISH VIEW --- */
+    .wish-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .wish-screen h2 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Interactive Gift Box */
+    .gift-box {
+      font-size: 80px;
+      cursor: pointer;
+      margin: 20px 0;
+      animation: pulse 1.8s infinite;
+      user-select: none;
+      transition: transform 0.3s;
+    }
+
+    .gift-box:hover {
+      transform: scale(1.15);
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .tap-hint {
+      font-size: 0.9rem;
+      color: #ffccd5;
+      margin-bottom: 10px;
+    }
+
+    /* Birthday Wish Card */
+    .wish-card {
+      display: none;
+      background: rgba(0, 0, 0, 0.65);
+      padding: 25px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 182, 193, 0.4);
+      margin-top: 15px;
+      animation: fadeIn 1s ease-in-out forwards;
+    }
+
+    .wish-card p {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      color: #fff0f3;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BACKGROUND SLIDESHOW (Add your photo URLs below) -->
+  <div class="slideshow" id="slideshow">
+    <div class="slide showing" style="background-image: url('https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1200&q=80');"></div>
+    <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=80');"></div>
+    <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=80');"></div>
+  </div>
+
+  <div class="overlay"></div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="content-container">
+
+    <!-- 1. LOCK SCREEN -->
+    <div class="lock-screen" id="lockScreen">
+      <h1>A Special Surprise 💖</h1>
+      <p>Enter the special date to unlock your birthday gift:</p>
+      <div class="input-group">
+        <input type="date" id="dateInput" />
+        <button onclick="checkDate()">Unlock ✨</button>
+      </div>
+      <div class="error-msg" id="errorMsg">Incorrect date! Try 16 August 2026.</div>
+    </div>
+
+    <!-- 2. WISH SCREEN -->
+    <div class="wish-screen" id="wishScreen">
+      <h2>Happy Birthday! 🎉</h2>
+      <div class="tap-hint" id="tapHint">Tap the box to open your wish!</div>
+      
+      <div class="gift-box" id="giftBox" onclick="openGift()">🎁</div>
+
+      <div class="wish-card" id="wishCard">
+        <p>
+          "Happy Birthday to the most amazing person in my life! 💖<br><br>
+          Every moment with you is a blessing, and I'm so grateful for all the memories we share. May your day be as beautiful and sweet as you are. Here's to another wonderful year together!"
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- DATE VERIFICATION LOGIC ---
+    function checkDate() {
+      const inputVal = document.getElementById('dateInput').value;
+      const errorMsg = document.getElementById('errorMsg');
+      
+      // Target Date: 16 August 2026 -> Format: YYYY-MM-DD
+      const targetDate = "2026-08-16";
+
+      if (inputVal === targetDate) {
+        // Hide lock screen & reveal main wish screen
+        document.getElementById('lockScreen').style.display = 'none';
+        document.getElementById('wishScreen').style.display = 'flex';
+        
+        // Activate background photo slideshow fade
+        document.getElementById('slideshow').classList.add('active');
+        startSlideshow();
+      } else {
+        errorMsg.style.display = 'block';
+      }
+    }
+
+    // --- SLIDESHOW LOGIC ---
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    
+    function startSlideshow() {
+      setInterval(() => {
+        slides[currentSlide].classList.remove('showing');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('showing');
+      }, 4000); // Fades to the next photo every 4 seconds
+    }
+
+    // --- GIFT BOX LOGIC ---
+    function openGift() {
+      const giftBox = document.getElementById('giftBox');
+      const wishCard = document.getElementById('wishCard');
+      const tapHint = document.getElementById('tapHint');
+
+      // Transform gift box into open state
+      giftBox.innerHTML = '💖';
+      giftBox.style.animation = 'none';
+      tapHint.style.display = 'none';
+      
+      // Reveal wish message
+      wishCard.style.display = 'block';
+
+      // Trigger Confetti Celebration
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+    }
+  </script>
+</body>
+</html>
